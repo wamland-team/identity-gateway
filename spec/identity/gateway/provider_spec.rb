@@ -199,6 +199,35 @@ module Identity
         end
       end
 
+      describe 'the request id' do
+        let(:headers) { { 'Authorization' => "Bearer #{token}" } }
+        let(:revoke_url) { 'https://identity.test/oauth/revoke' }
+
+        before do
+          stub_me
+          stub_request(:post, revoke_url)
+        end
+
+        it 'is sent with every call to Identity' do
+          identity = described_class.new(FakeIdentifiedRequest.new(headers, 'request-1'))
+
+          identity.authorize!
+          identity.refresh!
+          identity.revoke_access!
+
+          expect(WebMock).to have_requested(:get, me_url).with(headers: { 'X-Request-Id' => 'request-1' }).twice
+          expect(WebMock).to have_requested(:post, revoke_url).with(headers: { 'X-Request-Id' => 'request-1' })
+        end
+
+        it 'is left out for a request without one' do
+          [FakeRequest.new(headers), FakeIdentifiedRequest.new(headers, nil)].each do |request|
+            described_class.new(request).refresh!
+          end
+
+          expect(WebMock).to(have_requested(:get, me_url).twice.with { |request| !request.headers.key?('X-Request-Id') })
+        end
+      end
+
       describe '#current_resource' do
         it 'is nil before authorization' do
           expect(provider.current_resource).to be_nil

@@ -225,13 +225,23 @@ module Identity
         self.class.token_from(@request.headers['Authorization'])
       end
 
-      # Required headers.
+      # Id of the current request, which Rails answers as `request_id`.
+      #
+      # ==== Returns
+      # * <tt>String|nil</tt> - Id, nil for a request that has none.
+      def request_id
+        @request.request_id if @request.respond_to?(:request_id)
+      end
+
+      # Required headers. Identity logs X-Request-Id: sent the id of the request
+      # that calls it, its line is found from the caller's, and the other way.
       def api_headers
         {
           'Content-Type'  => 'application/json',
           'Accept'        => @settings.version_header.to_s,
-          'Authorization' => "Bearer #{request_token}"
-        }
+          'Authorization' => "Bearer #{request_token}",
+          'X-Request-Id'  => request_id
+        }.compact
       end
     end
   end

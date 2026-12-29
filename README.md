@@ -9,7 +9,7 @@ The provider resolves the resource behind a bearer token by asking Identity's `/
 Add this line to your application's Gemfile:
 
 ```ruby
-gem 'identity-gateway', git: 'git@github.com:wamland-team/identity-gateway.git', tag: 'v2.0.1'
+gem 'identity-gateway', git: 'git@github.com:wamland-team/identity-gateway.git', tag: 'v2.1.0'
 ```
 
 Use Bundler to install the dependency:
@@ -94,6 +94,10 @@ end
 ### Sign out
 
 `revoke_access!` revokes the token on Identity, then forgets it. It raises `Unavailable` when Identity does not answer or fails: the token is then still valid, and still remembered.
+
+### Request id
+
+Every call to Identity carries the `request_id` of the request given to the provider in an `X-Request-Id` header, so that the logs of both sides share it. A request that answers no `request_id` sends none.
 
 ### Before authorization
 

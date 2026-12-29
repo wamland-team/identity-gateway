@@ -59,3 +59,6 @@ class FakeUsers
 end
 
 FakeRequest = Struct.new(:headers)
+
+# A request that knows its id, as Rails' does.
+FakeIdentifiedRequest = Struct.new(:headers, :request_id)
